@@ -1,75 +1,389 @@
-'use strict';
-const phases=[
-{name:'Expectativa',date:'8 DÍAS ANTES DE ABRIR VOTACIONES',place:'Cuenta regresiva',kicker:'EL FÚTBOL COLOMBIANO TIENE OTRA CITA',title:'FALTAN\n8 DÍAS',sub:'8 cápsulas · del 8 al 1',benefit:'Tu marca enciende la cuenta regresiva.',placement:'Chaqueta con FSL y tu marca, cubo de micrófono y franja de cierre. Hasta tres cápsulas por marca, según selección y plan.',inventory:'Ocho días de expectativa con ocho cápsulas de cuenta regresiva en total. Cada marca puede elegir hasta tres; días y ubicaciones por acordar.',note:'Fotografía original de Juanito Pérez con superposición ilustrativa. Integración propuesta, no pieza producida ni patrocinio contratado.'},
-{name:'Lanzamiento',date:'APERTURA DE VOTACIONES',place:'Invitación al voto',kicker:'JUANITO PÉREZ PRESENTA LOS PREMIOS',title:'¡SU VOTO\nDECIDE!',sub:'Elige tus favoritos por WhatsApp',benefit:'Presentamos los premios e invitamos a votar por WhatsApp.',placement:'El mismo Juanito, con marca en chaqueta y micrófono, presenta la campaña. La banda de patrocinador acompaña la invitación al voto.',inventory:'Un video de lanzamiento con Juanito Pérez presenta los premios con humor. Después, votación por WhatsApp con diez preguntas/nominaciones. La participación comercial en ese video de lanzamiento debe acordarse: no se añade una unidad contratada a los planes.',note:'Fotografía original con superposición ilustrativa. Concepto por producir. Flujo de votación sujeto a viabilidad técnica y reglas.'},
-{name:'Sostenimiento',date:'DURANTE LAS VOTACIONES',place:'Recordatorios',kicker:'LA CONVERSACIÓN SIGUE',title:'¿YA\nVOTASTE?',sub:'Tu favorito todavía te necesita',benefit:'10 carruseles orgánicos y videos patrocinados de Juanito según plan.',placement:'Patrocinador dentro de las dos imágenes del carrusel: nominados y CTA a votar.',inventory:'10 carruseles orgánicos en Facebook e Instagram. Cada carrusel contiene dos imágenes: los tres nominados juntos y la invitación a votar por WhatsApp. Los videos patrocinados de Juanito son un formato separado: uno, dos o tres según el plan Bronce, Plata u Oro. Categorías y nominados 2026 por confirmar; retratos de ejemplo histórico 2024.',note:'Maqueta gráfica, no video terminado. Conceptos sujetos a desarrollo creativo y autorizaciones.'},
-{name:'Gala digital',date:'FECHA POR CONFIRMAR',place:'Videos por nominación',kicker:'PREMIOS FSL 2026',title:'Y EL\nGANADOR ES…',sub:'Juanito presenta cada nominación',benefit:'Un video por nominación, presentado por Juanito Pérez.',placement:'La marca acompaña la nominación/categoría patrocinada y el cierre de su video.',inventory:'Gala digital: un video presentado por Juanito por cada nominación. Patrocinio por nominación/categoría: cuatro, ocho o diez según plan. Fecha, categorías y guion final por confirmar.',note:'Secuencia ilustrativa del formato propuesto. No es un video terminado ni un resultado real.'}];
-const states=['portada','trayectoria','fases','expectativa','lanzamiento','sostenimiento','gala','metricas','inversion'];
-const titles=['Premios Fútbol Sin Límite','Qué son los premios','Las cuatro fases','01 · Expectativa','02 · Lanzamiento','03 · Sostenimiento','04 · Gala digital','Métricas estimadas','Comparar planes'];let current=0;
-function readHash(){const h=location.hash.slice(1);const found=states.indexOf(h);if(found>=0)return found;const n=Number(h);return Number.isInteger(n)&&n>=1&&n<=9?n-1:0;}
-function show(i,focus=false){document.querySelectorAll('video').forEach(v=>v.pause());current=i;document.body.classList.toggle('immersive-mode',i===0);document.querySelectorAll('main>.slide').forEach(s=>s.hidden=true);let target;if(i===0)target=document.querySelector('#s1');else if(i===1)target=document.querySelector('#history');else if(i===2)target=document.querySelector('#overview');else if(i===7)target=document.querySelector('#metrics-screen');else if(i===8)target=document.querySelector('#s4');else{target=document.querySelector('#s2');setPhase(i-3);}target.hidden=false;animateMetrics(target);document.querySelector('#prev').disabled=i===0;document.querySelector('#next').disabled=i===8;document.querySelector('#prev').textContent=i>0?'← '+titles[i-1].replace(/^0[1-4] · /,''):'← Anterior';document.querySelector('#next').textContent=['Conocer los premios →','Ver las cuatro fases →','Empezar por Expectativa →','Ir a Lanzamiento →','Ir a Sostenimiento →','Ir a Gala →','Ver métricas estimadas →','Comparar planes →','Fin del recorrido'][i];document.querySelector('#counter').textContent=`${i+1} / 9`;document.querySelector('#progress-title').textContent=titles[i];document.querySelector('#progress-fill').style.width=`${(i+1)/9*100}%`;document.querySelector('#stage').scrollTop=0;if(focus)target.querySelector('h1').focus({preventScroll:true});}
-function navigate(i){if(i<0||i>8)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(i!==current)history.pushState(null,'',`#${states[i]}`);show(i,true);}
-document.querySelector('#prev').onclick=()=>navigate(current-1);document.querySelector('#next').onclick=()=>navigate(current+1);window.addEventListener('popstate',()=>show(readHash(),true));window.addEventListener('hashchange',()=>show(readHash(),true));
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.closest('button,input,select,textarea,summary,video'))return;if(e.key==='ArrowRight'){e.preventDefault();navigate(current+1);}if(e.key==='ArrowLeft'){e.preventDefault();navigate(current-1);}});
-document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>navigate(Number(b.dataset.state)));
-const tabs=document.querySelector('#phase-tabs');phases.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML=`<span class="number">0${i+1}</span><span class="text"><strong>${p.name}</strong><small>${p.place}</small></span>`;b.setAttribute('aria-label',`Ver fase ${i+1}: ${p.name}`);b.dataset.phase=i;b.setAttribute('aria-pressed','false');b.onclick=()=>navigate(i+3);tabs.append(b);});
-function setPhase(i){const p=phases[i];for(const [id,val] of Object.entries({'piece-kicker':p.kicker,'piece-title':p.title,'piece-sub':p.sub,'phase-date':p.date,'phase-name':p.name,'phase-benefit':p.benefit,'phase-placement':p.placement,'phase-inventory':p.inventory,'phase-note':p.note}))document.getElementById(id).textContent=val;document.querySelectorAll('[data-phase]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.phase)===i)));document.querySelector('#phase-piece').dataset.phase=i;document.querySelector('.phase-info details').open=false;document.querySelector('#capsule-module').hidden=i!==0;document.querySelector('#storyboard').hidden=i!==2;document.querySelector('#launch-voting').hidden=i!==1;if(i===2)renderCarousel(0);document.querySelector('#sustain-chips').hidden=i!==2;document.querySelector('#nominee-preview').hidden=i!==2;document.querySelector('#phase-piece').hidden=i===2||i===3;document.querySelector('#gala-placeholder').hidden=i!==3;document.querySelector('#visual-annotation').hidden=i===3;document.querySelector('.placement').hidden=false;document.querySelector('#visual-annotation').textContent=i===2?'Marca visible en ambas piezas del carrusel':'↑ Marca en chaqueta, micrófono y franja de la pieza';configurePhaseVideo(i);}
-function simulationStep(step){
- const visible={'.simulation-start':step===0,'.chat-greeting':step>=1,'#continue-simulation':step===1,'.chat>.chat-response':step>=2,'.chat>.bubble':step>=2,'.vote-buttons':step===2,'.vote-reply':step===3,'.confirmation':step===3};
- for(const [selector,show] of Object.entries(visible))document.querySelector(selector).hidden=!show;
- document.querySelector('.historical-vote-card').hidden=false;
- document.querySelector('#question-intro').textContent='¿Quién es tu elegido?';
- document.querySelector('#question-progress').textContent='Categoría de ejemplo · Nominados 2024';
- document.querySelector('#vote-status').textContent=step===0?'Simulación lista para iniciar.':step===1?'Bienvenida recibida. Puedes responder para ver los nominados.':step===2?'Elige uno de los tres nominados del ejemplo histórico.':'Simulación completada. Ningún voto real fue enviado.';
-}
-function focusSimulation(selector){const el=document.querySelector(selector);el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'smooth'});}
-document.querySelector('#start-simulation').onclick=()=>{simulationStep(1);focusSimulation('#continue-simulation');};
-document.querySelector('#continue-simulation').onclick=()=>{simulationStep(2);focusSimulation('[data-vote]');};
-document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{document.querySelector('.vote-reply').textContent=b.textContent;simulationStep(3);focusSimulation('#reset-vote');});
-document.querySelector('#reset-vote').onclick=()=>{simulationStep(0);focusSimulation('#start-simulation');};
-document.querySelectorAll('[data-package]').forEach(b=>b.onclick=()=>{const active=b.getAttribute('aria-pressed')==='true';document.querySelectorAll('[data-package]').forEach(x=>{x.setAttribute('aria-pressed','false');x.querySelector('.pick-label').textContent='Destacar recorrido →';});if(!active){b.setAttribute('aria-pressed','true');b.querySelector('.pick-label').textContent='Recorrido destacado ✓';}document.querySelector('#selection').textContent=active?'':`Recorrido destacado: ${b.dataset.package}. Propuesta sujeta a cotización final.`;});
-document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>{document.querySelectorAll("video").forEach(v=>v.pause());if(b.dataset.dialog==='voting-modal')simulationStep(0);document.getElementById(b.dataset.dialog).showModal();});document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+(() => {
+  "use strict";
+  const data = window.FSL_DATA || {};
+  const nominations = Array.isArray(data.nominations) ? data.nominations : [];
+  const $ = (id) => document.getElementById(id);
+  const nameOf = (candidate) => typeof candidate === "string" ? candidate : String(candidate?.name || candidate?.nombre || candidate?.title || "");
+  const namesOf = (nomination) => Array.isArray(nomination?.candidates) ? nomination.candidates.map(nameOf).filter(Boolean).slice(0, 3) : [];
+  const role = (tag, className, content) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content) element.textContent = content;
+    return element;
+  };
+  const local = (path, extension) => {
+    const acceptable = /^media\/[A-Za-z0-9_.-]+$/;
+    if (typeof path !== "string" || !acceptable.test(path)) return "";
+    if (extension && !extension.test(path)) return "";
+    return path;
+  };
+  const linkToInstagram = (input) => {
+    const raw = typeof input === "string" ? input : input?.instagram || input?.url;
+    if (!raw) return "";
+    try {
+      const address = new URL(raw);
+      return address.protocol === "https:" && /^(www\.)?instagram\.com$/.test(address.hostname) && /^\/(reel|reels|p)\/[\w-]+\/?$/.test(address.pathname) ? address.href : "";
+    } catch (_) {
+      return "";
+    }
+  };
+  const imagePath = (path) => local(path, /\.(png|webp|jpe?g)$/i);
+  const videoPath = (path) => local(path, /\.mp4$/i);
+  const sponsored = (n) => imagePath(n?.image).replace(/nom-(\d\d)\.png$/, "sponsor-$1.webp");
+  const visual = (path, alt, cls = "") => {
+    const image = role("img",cls);
+    image.src = path;
+    image.alt = alt;
+    image.width = 1600;
+    image.height = 900;
+    image.loading = "lazy";
+    return image;
+  };
+  const dialog = $("media-dialog");
+  const dialogTitle = $("dialog-title");
+  const dialogContent = $("dialog-content");
+  let priorFocus;
+  const closeDialog = () => {
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else {
+      dialog.removeAttribute("open");
+      dialogContent.replaceChildren();
+      priorFocus?.focus();
+    }
+  };
+  $("dialog-close").addEventListener("click", closeDialog);
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(); });
+  dialog.addEventListener("close", () => {
+    dialogContent.replaceChildren();
+    priorFocus?.focus({ preventScroll: true });
+  });
+  const openDialog = (title, nodes) => {
+    priorFocus = document.activeElement;
+    dialogTitle.textContent = title;
+    dialogContent.replaceChildren(...nodes);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  };
+  const externalReel = (url) => {
+    const a = role("a", "", "Ver publicación en Instagram");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  };
+  const showVideo = ({ title, path, poster, instagram }) => {
+    const nodes = [];
+    if (path) {
+      const video = role("video");
+      video.src = path;
+      if (poster) video.poster = poster;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.setAttribute("aria-label", title);
+      const failure = role("p", "media-note", instagram ? "La copia de video no cargó. Puedes abrir la publicación en Instagram." : "El archivo aún no está disponible en esta versión.");
+      failure.hidden = true;
+      video.addEventListener("error", () => {
+        video.hidden = true;
+        failure.hidden = false;
+      }, { once: true });
+      nodes.push(video, failure);
+    }
+    if (instagram) nodes.push(externalReel(instagram));
+    nodes.push(role("p", "media-note", "Cápsula de campaña · contenido creativo con IA."));
+    openDialog(title, nodes);
+  };
 
-function configurePhaseVideo(i){
- const content=[
-  ['Así se vería la marca en la cuenta regresiva','Referencia de presencia en vestuario y micrófono. Este ejemplo presenta la gala; en expectativa adaptaríamos el guion a «faltan 8, 7, 6… días». No es la cápsula final de cuenta regresiva.'],
-  ['Una presentación con tu marca visible','Referencia de introducción con marca en chaqueta y cubo de micrófono. Para el lanzamiento, el guion invitaría a votar por WhatsApp.'],
-  ['Tu marca presenta la nominación','El patrocinador aparece en la portada de la categoría y junto a la terna final. El video invita a votar; el carrusel complementa la invitación con su CTA a WhatsApp.'],
-  ['Así se presenta la gala digital','Este video muestra la introducción y las ubicaciones de marca. En los videos de cada categoría se añadiría el anuncio del ganador real, una vez cerradas y revisadas las votaciones.']
- ];
- const n=i===2?2:1,v=document.querySelector('#phase-video');v.pause();
- if(v.dataset.example!==String(n)){v.querySelector('source').src=`media/ejemplo-${n}.mp4`;v.poster=`media/ejemplo-${n}.jpg`;v.dataset.example=String(n);v.load();}
- document.querySelector('#video-title').textContent=content[i][0];
- document.querySelector('#video-context').textContent=content[i][1];
- document.querySelector('#video-duration').textContent=n===1?'20 s':'19 s';
- document.querySelector('#video-transcript').textContent=n===1?'«¡Buenas noches, mi gente! Bienvenidos a los Premios Fútbol Sin Límite 2026. Aquí premiamos a los mejores del fútbol y a los que meten más pata. Y si su marca quiere pautar aquí, escríbanos. ¡Epa, Dairo! ¿Nos tomamos una o qué?»':'«Y llegó el momento de conocer a los nominados. En la categoría Padre dame piernas: Jhon Córdoba, Fernando Uribe, Caballo Márquez. ¿Quién se lleva este premio? Vota por tu favorito.»';
- document.querySelector('#sustain-view-switch').hidden=i!==2;
- document.querySelector('#phase-piece').hidden=true;
- document.querySelector('#gala-placeholder').hidden=true;
- document.querySelector('#visual-annotation').hidden=true;
- document.querySelector('#storyboard').hidden=true;
- document.querySelector('#phase-note').textContent='Referencia audiovisual con IA para explicar la presencia de marca. Guion, categorías, derechos y piezas finales sujetos a aprobación.';
- if(i===2)document.querySelector('#phase-placement').textContent='En el video: portada de categoría y terna final. En el carrusel: imagen con los nominados e invitación a votar.';
- document.querySelector('#video-showcase').hidden=false;
- document.querySelector('#nominee-preview').hidden=true;
- document.querySelectorAll('[data-visual]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.visual==='video')));
-}
-document.querySelectorAll('[data-visual]').forEach(b=>b.onclick=()=>{
- const video=b.dataset.visual==='video';document.querySelector('#phase-video').pause();
- document.querySelector('#video-showcase').hidden=!video;document.querySelector('#nominee-preview').hidden=video;
- document.querySelectorAll('[data-visual]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-});
+  const brandVideo = () => showVideo({title:"Así aparece tu marca: ejemplo con Juanito",path:"media/ejemplo-1.mp4",poster:"media/ejemplo-1.jpg"});
+  const proSponsor = (nomination) => {
+    openDialog("Así se ve tu marca en WhatsApp",[
+      visual(sponsored(nomination),nomination.title + ": presentado por TU MARCA"),
+      role("p","media-note","La franja dorada es parte de la imagen enviada por WhatsApp. Debajo aparecen los tres botones de votación.")
+    ]);
+  };
+  $("sponsor-feature").addEventListener("click", () => proSponsor(nominations[0]));
+  document.querySelectorAll("[data-brand-video]").forEach(b=>b.addEventListener("click",brandVideo));
 
-setPhase(0);simulationStep(0);show(readHash());
+  const countdown = $("countdown");
+  const clipScreen = $("clip-screen");
+  const clipInfo = $("clip-index");
+  const clipTitle = $("clip-title");
+  const clipList = [];
+  const selectClip = (index, startPlaying = false) => {
+    const clip = clipList[index];
+    if (!clip) return;
+    clipScreen.querySelector("video")?.pause();
+    clipScreen.replaceChildren();
+    const video = role("video");
+    video.setAttribute("aria-label", clip.title);
+    video.src = clip.path;
+    video.poster = clip.poster;
+    video.preload = "none";
+    video.controls = true;
+    video.playsInline = true;
+    video.addEventListener("error", () => {
+      video.hidden = true;
+      clipScreen.append(role("p", "media-note", "Este video no cargó. Puedes elegir otro e intentarlo de nuevo."));
+    }, {once:true});
+    clipScreen.append(video);
+    if (clip.instagram) clipScreen.append(externalReel(clip.instagram));
+    clipInfo.textContent = String(index + 1).padStart(2, "0") + " / 08";
+    clipTitle.textContent = clip.title;
+    for (const item of clipList) item.button.setAttribute("aria-pressed", String(item === clip));
+    if (startPlaying) video.play().catch(() => {});
+  };
+  for (let day = 8; day >= 1; day--) {
+    const item = data.reels?.[day] || data.reels?.[`D-${day}`] || data.reels?.[`dia-${day}`];
+    const dayTitle = day === 1 ? "Falta 1 día" : "Faltan " + day + " días";
+    const poster = imagePath(data.posters?.[day]) || imagePath(item?.poster) || "media/dia-" + day + ".jpg";
+    const button = role("button", "day");
+    button.type = "button";
+    button.setAttribute("aria-label", "Reproducir video: " + dayTitle);
+    button.setAttribute("aria-pressed", "false");
+    const still = role("img");
+    still.alt = "";
+    still.loading = "lazy";
+    still.src = poster;
+    still.addEventListener("error", () => still.remove(), { once: true });
+    const play = role("span", "day-play", "▶");
+    play.setAttribute("aria-hidden", "true");
+    button.append(still, role("span", "day-day", String(day)), role("span", "day-label", day === 1 ? "día para votar" : "días para votar"), play);
+    const index = clipList.length;
+    clipList.push({button, title:dayTitle, poster, path: videoPath(item?.path || item?.src || item) || "media/dia-" + day + ".mp4", instagram: linkToInstagram(item)});
+    button.addEventListener("click", () => {
+      selectClip(index, true);
+      if (matchMedia("(max-width:760px)").matches) clipScreen.scrollIntoView({block:"start",behavior:"instant"});
+    });
+    countdown.append(button);
+  }
+  selectClip(0);
+  const launchPath = videoPath(data.launch?.path || data.launch?.src || data.launch);
+  const launchInstagram = linkToInstagram(data.launch);
+  const launchAvailable = launchPath || launchInstagram;
+  const launchBox = role(launchAvailable ? "button" : "div", "status-card");
+  const launchIcon = role("span", "status-icon", launchAvailable ? "▶" : "◷");
+  launchIcon.setAttribute("aria-hidden", "true");
+  const labelBlock = role("span");
+  labelBlock.append(role("strong", "", launchAvailable ? "Ver el video de lanzamiento" : "Video de lanzamiento pendiente de carga"), role("small", "", launchAvailable ? "Presentación y apertura de votaciones" : "La votación se anuncia cuando salga el video."));
+  launchBox.append(launchIcon, labelBlock);
+  if (launchAvailable) {
+    launchBox.type = "button";
+    launchBox.addEventListener("click", () => showVideo({ title: "Video de lanzamiento", path: launchPath, poster: imagePath(data.launch?.poster), instagram: launchInstagram }));
+  }
+  $("launch-video").append(launchBox);
 
-const strip=document.querySelector('#capsule-strip');function capsules(n){strip.innerHTML=Array.from({length:8},(_,i)=>`<span class="${i<n?'covered':''}">${8-i}</span>`).join('');document.querySelectorAll('[data-capsules]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.capsules)===n)));document.querySelector('#capsule-result').textContent=n+' cápsula'+(n>1?'s':'')+' · Días por acordar · Inversión según plan';}document.querySelectorAll('[data-capsules]').forEach(b=>b.onclick=()=>capsules(Number(b.dataset.capsules)));capsules(3);
+  const gallery = $("nominations");
+  for (const nomination of nominations.slice(0, 8)) {
+    const title = String(nomination.title || "Nominación");
+    const names = namesOf(nomination);
+    const path = imagePath(nomination.image);
+    const button = role("button", "nom-card");
+    button.type = "button";
+    button.setAttribute("aria-label", `Ampliar nominación: ${title}`);
+    const placeholder = role("span", "nom-image-fallback", "Arte pendiente");
+    if (path) {
+      const thumbnail = role("img");
+      thumbnail.src = path;
+      thumbnail.loading = "lazy";
+      thumbnail.alt = `${title}${names.length ? ": " + names.join(", ") : ""}`;
+      thumbnail.addEventListener("error", () => thumbnail.replaceWith(placeholder), { once: true });
+      button.append(thumbnail);
+    } else {
+      button.append(placeholder);
+    }
+    const caption = role("span", "nom-caption");
+    caption.append(role("strong", "", title), role("small", "", "Ver pieza"));
+    button.append(caption);
+    button.addEventListener("click", () => {
+      const children = [];
+      if (path) {
+        const enlarged = role("img");
+        enlarged.src = path;
+        enlarged.alt = `${title}${names.length ? ": " + names.join(", ") : ""}`;
+        enlarged.addEventListener("error", () => enlarged.replaceWith(role("p", "media-note", "No cargó la imagen de esta nominación.")), { once: true });
+        children.push(enlarged);
+      }
+      if (nomination.subtitle) children.push(role("p", "media-note", String(nomination.subtitle)));
+      if (names.length) children.push(role("p", "media-note", `Nominados: ${names.join(" · ")}`));
+      children.push(role("p", "media-note", "Video de presentación con Juanito Pérez previsto."));
+      openDialog(title, children);
+    });
+    gallery.append(button);
+  }
+  if (!nominations.length) gallery.append(role("p", "no-art", "La galería mostrará las ocho piezas con identidad 2026 al cargar los artes."));
 
-function renderCarousel(index){const second=index===1;document.querySelector('#carousel-nominees').hidden=second;document.querySelector('#carousel-cta').hidden=!second;document.querySelector('.instagram-shell .historical-title').hidden=second;document.querySelectorAll('[data-carousel]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.carousel)===index)));}document.querySelectorAll('[data-carousel]').forEach(b=>b.onclick=()=>renderCarousel(Number(b.dataset.carousel)));
+  const phoneBody = $("phone-body");
+  const announcer = $("phone-announcer");
+  const example = nominations.find((nomination) => namesOf(nomination).length === 3);
+  const exampleNames = example ? namesOf(example) : ["Opción A", "Opción B", "Opción C"];
+  const chat = (copy, own = false, note = "") => {
+    const bubble = role("div", own ? "chatbubble out" : "chatbubble", copy);
+    if (note) bubble.append(role("small", "", note));
+    return bubble;
+  };
+  const renderPhone = (selection = "", refocus = false) => {
+    phoneBody.replaceChildren();
+    if (!selection) {
+      phoneBody.append(chat("¡Vota por tu favorito!"));
+      const first = phoneBody.firstElementChild;
+      first.append(role("small", "", example ? "Así verías una de las tarjetas de votación." : "Ejemplo ilustrativo de una categoría."));
+      const asset = role("figure", "vote-asset");
+      const path = sponsored(example);
+      if (path) {
+        const art = visual(path, "Tarjeta de votación: " + example.title + ". Franja dorada dentro de la imagen: presentado por TU MARCA.");
+        art.addEventListener("error", () => art.remove(), { once: true });
+        asset.append(art);
+      }
+      asset.append(role("figcaption", "vote-asset-name", example?.title || "Categoría ilustrativa"));
+      const list = role("div", "vote-actions");
+      list.setAttribute("aria-label", "Selecciona un candidato de demostración");
+      for (const name of exampleNames) {
+        const button = role("button", "vote-btn", name);
+        button.type = "button";
+        button.addEventListener("click", () => renderPhone(name, true));
+        list.append(button);
+      }
+      phoneBody.append(asset, list);
+      if (refocus) phoneBody.querySelector("button")?.focus({ preventScroll: true });
+      announcer.textContent = refocus ? "Demostración reiniciada. Elige un candidato." : "";
+      return;
+    }
+    phoneBody.append(chat(selection, true), chat("¡Gracias por participar!", false, "Tu selección fue parte de la demostración."));
+    const close = role("div", "vote-asset");
+    close.append(visual("media/sponsor-cierre.webp","Gracias por votar. Imagen de cierre presentada por TU MARCA."));
+    phoneBody.append(close, chat("Aquí puede ir la imagen final del patrocinador.", false, "No se guardó ni se envió ningún voto."));
+    const replay = role("button", "vote-btn vote-next", "Volver a probar");
+    replay.type = "button";
+    replay.addEventListener("click", () => renderPhone("", true));
+    phoneBody.append(replay);
+    if (refocus) replay.focus({ preventScroll: true });
+    announcer.textContent = `Seleccionaste ${selection}. Visita el ejemplo de cierre. No se guardó ni se envió ningún voto.`;
+  };
+  renderPhone();
 
-document.querySelector('#enter-phases').onclick=()=>navigate(1);
+  const bySlug = Object.fromEntries(nominations.map(n=>[n.slug,n]));
+  const packages = {
+    bronce: {label:"Bronce", nominations:["luis-suarez","blessed"], videos:["luis-suarez"]},
+    plata: {label:"Plata", nominations:["luis-suarez","blessed","el-segundon","titulos-falsos"], videos:["luis-suarez","blessed"]},
+    oro: {label:"Oro", nominations:nominations.map(n=>n.slug), videos:["luis-suarez","blessed","el-segundon"], close:true}
+  };
+  function mockPair(nomination) {
+    const pair = role("article","pack-pair");
+    pair.append(role("h4","",nomination.title));
+    const media = role("div","pack-pair-media");
+    const a = role("button","pack-thumb");
+    a.type = "button";
+    a.append(visual(imagePath(nomination.image),"Arte para redes de " + nomination.title),role("span","","1. Arte que invita a votar"));
+    a.addEventListener("click",()=>openDialog(nomination.title + ": arte para redes",[visual(imagePath(nomination.image),nomination.title),role("p","media-note","Esta pieza presenta los tres nominados e invita a ir al WhatsApp de Fútbol Sin Límite.")]));
+    const b = role("button","pack-thumb pack-thumb-sponsored");
+    b.type = "button";
+    b.append(visual(sponsored(nomination),"Tarjeta de WhatsApp de " + nomination.title + ". Presentado por TU MARCA."), role("span","","2. Tarjeta con marca en WhatsApp"));
+    b.addEventListener("click",()=>proSponsor(nomination));
+    media.append(a,b);
+    pair.append(media);
+    return pair;
+  }
+  function renderPackage(selection) {
+    const target = $("plan-focus");
+    target.replaceChildren();
+    const head = role("div","pack-head");
+    head.append(role("p","focus-label","PAQUETE " + selection.label.toLocaleUpperCase("es-CO")),role("h3","","Estas son las piezas que vería tu marca"),role("p","","Ejemplo de selección con categorías reales. Por cada categoría mostramos el arte de redes y la imagen que recibe el votante con tu logo impreso."));
+    const pairs = role("div","pack-pairs");
+    for (const slug of selection.nominations) if (bySlug[slug]) pairs.append(mockPair(bySlug[slug]));
+    const videoInfo = role("div","pack-video");
+    const videoText = role("div");
+    videoText.append(role("h4","","Video con Juanito Pérez"), role("p","","Video de nominación para invitar a votar. En la referencia, «Tu marca aquí» aparece en chaqueta y micrófono. Los videos finales se producen o editan con las categorías acordadas."));
+    const list = role("ul");
+    for (const slug of selection.videos) if (bySlug[slug]) list.append(role("li","",bySlug[slug].title));
+    videoText.append(list);
+    const watch = role("button","pack-demo", "Ver el video de referencia");
+    watch.type = "button";
+    watch.addEventListener("click", brandVideo);
+    videoInfo.append(videoText,watch);
+    target.append(head,pairs,videoInfo);
+    if (selection.close) {
+      const end = role("button","pack-close");
+      end.type="button";
+      end.append(visual("media/sponsor-cierre.webp","Gracias por votar: presentado por TU MARCA"),role("span","","Solo en Oro: tarjeta patrocinada al final de la votación."));
+      end.addEventListener("click",()=>openDialog("Tarjeta patrocinada de cierre",[visual("media/sponsor-cierre.webp","Gracias por votar: presentado por TU MARCA")]));
+      target.append(end);
+    }
+  }
+  const plans = [...document.querySelectorAll("button[data-plan]")];
+  for (const plan of plans) plan.addEventListener("click", () => {
+    const selection = packages[plan.dataset.plan];
+    if (!selection) return;
+    for (const p of plans) {
+      p.setAttribute("aria-pressed", String(p === plan));
+      p.querySelector(".plan-select").textContent = p === plan ? "Paquete seleccionado" : "Ver paquete";
+    }
+    renderPackage(selection);
+    if (matchMedia("(max-width:760px)").matches) $("plan-focus").scrollIntoView({block:"start",behavior:"instant"});
+  });
+  renderPackage(packages.plata);
 
-const galaScenes=[['Juanito presenta la categoría','El patrocinador acompaña la presentación.'],['Se anuncia el resultado','Categoría y ganador por confirmar. No se simula un resultado real.'],['Cierre con patrocinador','La misma identidad y una marca visible en el cierre.']];document.querySelectorAll('[data-gala]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.gala);document.querySelector('#gala-scene-title').textContent=galaScenes[i][0];document.querySelector('#gala-scene-copy').textContent=galaScenes[i][1];document.querySelectorAll('[data-gala]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-
-document.querySelector('#motion-toggle').onclick=()=>{const b=document.querySelector('#motion-toggle');const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));document.querySelector('#phase-piece').classList.toggle('motion-on',on);b.textContent=on?'Pausar movimiento · Maqueta, sin voz ni video final':'Ver movimiento ilustrativo · Sin voz ni video final';};
-
-function animateMetrics(root){root.querySelectorAll('[data-count]').forEach(el=>{if(el._raf)cancelAnimationFrame(el._raf);const end=Number(el.dataset.count),suffix=el.dataset.suffix||'',format=n=>n.toLocaleString('es-CO',{maximumFractionDigits:end%1?1:0,minimumFractionDigits:end%1?1:0})+suffix;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=format(end);return;}const start=performance.now();function frame(now){const t=Math.min(1,(now-start)/850);el.textContent=format(end*(1-Math.pow(1-t,3)));if(t<1)el._raf=requestAnimationFrame(frame);}el._raf=requestAnimationFrame(frame);});}
+  const journey = ["portada", "premios", "expectativa", "lanzamiento", "sostenimiento", "inversion"];
+  const titles = {portada:"Portada",premios:"Los premios",expectativa:"Expectativa",lanzamiento:"Lanzamiento",sostenimiento:"Sostenimiento",inversion:"Inversión"};
+  const chapterLinks = [...document.querySelectorAll("[data-chapter]")];
+  const panels = journey.map($);
+  const progress = document.querySelector(".guide-progress span");
+  const guidePrev = $("guide-prev");
+  const guideNext = $("guide-next");
+  const guideCount = $("guide-count");
+  let currentId = "";
+  const resolve = () => journey.includes(location.hash.slice(1)) ? location.hash.slice(1) : "portada";
+  const renderJourney = (id, focusHeading) => {
+    if (id === currentId) return;
+    const idx = journey.indexOf(id);
+    closeDialog();
+    for (const video of document.querySelectorAll("main video")) video.pause();
+    document.documentElement.dataset.scene = id;
+    for (const panel of panels) panel.hidden = panel.id !== id;
+    for (const a of chapterLinks) {
+      if (a.dataset.chapter === id) a.setAttribute("aria-current","step");
+      else a.removeAttribute("aria-current");
+    }
+    progress.style.setProperty("--chapter-progress", (Math.max(0, idx) * 20) + "%");
+    if (idx > 0) {
+      const prev = journey[idx - 1], next = journey[idx + 1] || "portada";
+      guidePrev.href = "#" + prev;
+      guidePrev.textContent = idx === 1 ? "Volver a la portada" : "Anterior";
+      guideNext.href = "#" + next;
+      guideNext.textContent = idx === 5 ? "Volver al inicio" : "Siguiente: " + titles[next].toLowerCase();
+      guideCount.textContent = String(idx).padStart(2,"0") + " / 05";
+    }
+    currentId = id;
+    window.scrollTo({top:0,behavior:"instant"});
+    if (focusHeading) {
+      const focusTarget = id === "portada" ? document.querySelector(".cover-cta") : $(id).querySelector("h2");
+      if (focusTarget) {
+        if (id !== "portada") focusTarget.setAttribute("tabindex","-1");
+        focusTarget.focus({preventScroll:true});
+      }
+    }
+  };
+  document.documentElement.classList.add("guided");
+  document.addEventListener("click", (ev) => {
+    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target.closest?.("a[href^='#']");
+    if (!a) return;
+    const id = a.hash.slice(1);
+    if (!journey.includes(id)) return;
+    ev.preventDefault();
+    if (currentId !== id) history.pushState(null, "", "#" + id);
+    renderJourney(id, true);
+  });
+  window.addEventListener("popstate", () => renderJourney(resolve(), true));
+  window.addEventListener("hashchange", () => renderJourney(resolve(), false));
+  document.addEventListener("keydown", (event) => {
+    if (dialog.open || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.target.closest?.("video,input,button,select,textarea,[contenteditable]")) return;
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const target = journey[journey.indexOf(currentId) + step];
+    if (step && target) {
+      event.preventDefault();
+      history.pushState(null,"","#"+target);
+      renderJourney(target,true);
+    }
+  });
+  renderJourney(resolve(),false);
+})();
